@@ -1,0 +1,9 @@
+# Backend (Java/Spring Boot)
+backend/target/
+backend/.idea/
+backend/*.iml
+
+# Frontend (React/Node)
+frontend/node_modules/
+frontend/.env
+frontend/build/

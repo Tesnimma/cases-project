@@ -1,0 +1,23 @@
+<dx-data-grid
+  [dataSource]="hearings"
+  [showBorders]="true"
+  [rowAlternationEnabled]="true"
+  [columnAutoWidth]="true"
+  [rtlEnabled]="true"
+  style="text-align: right"
+>
+  <dxi-column dataField="date" caption="التاريخ" dataType="date"></dxi-column>
+  <dxi-column dataField="session" caption="الجلسة"></dxi-column>
+  <dxi-column dataField="courtroom" caption="القاعة"></dxi-column>
+  
+  <dxi-column caption="القضايا">
+    <ng-template dxTemplate="cell" let-data>
+      <ul>
+        <li *ngFor="let c of data.cases">{{ c.title }} - {{ c.description }}</li>
+      </ul>
+    </ng-template>
+    
+  </dxi-column>
+  
+</dx-data-grid>
+

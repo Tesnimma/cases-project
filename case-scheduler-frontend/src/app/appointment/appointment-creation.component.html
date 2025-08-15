@@ -1,0 +1,55 @@
+<form [formGroup]="appointmentForm" (ngSubmit)="onSubmit()" class="appointment-form">
+  <div class="form-group">
+    <label for="courtCaseId">رقم القضية</label>
+    <input id="courtCaseId" formControlName="courtCaseId" type="text" required />
+  </div>
+
+  <div class="form-group">
+    <label for="courtName">المحكمة</label>
+    <select id="courtName" formControlName="courtName" required>
+      <option value="" disabled>اختر المحكمة</option>
+      <option *ngFor="let court of courts" [value]="court">{{ court }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="date">التاريخ</label>
+    <div class="date-picker-wrapper">
+      <dx-date-box
+        id="date"
+        formControlName="date"
+        [rtlEnabled]="true"
+        displayFormat="dd/MM/yyyy"
+        [useMaskBehavior]="true"
+        [pickerType]="'calendar'"
+        [showClearButton]="true"
+        required>
+      </dx-date-box>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="slot">الفترة</label>
+    <select id="slot" formControlName="slot" required>
+      <option value="" disabled>اختر الفترة</option>
+      <option *ngFor="let slot of slots" [value]="slot">{{ slot }}</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="classroomId">القاعة</label>
+    <select id="classroomId" formControlName="classroomId" required>
+      <option value="" disabled>اختر القاعة</option>
+      <option *ngFor="let classroom of availableClassrooms" [value]="classroom.id" [disabled]="!classroom.available">
+        {{ classroom.name }} - {{ classroom.available ? 'متاحة' : 'محجوزة' }}
+      </option>
+    </select>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+  <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+<div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+
+  <button type="submit" [disabled]="appointmentForm.invalid">حجز الموعد</button>
+</form>

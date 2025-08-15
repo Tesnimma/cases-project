@@ -1,0 +1,62 @@
+/* Center the whole grid on the page */
+.center-grid-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Set a fixed max-width to prevent full width stretching */
+.grid-wrapper {
+  max-width: 1200px;
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Center text inside grid cells */
+.dx-datagrid .dx-row > td {
+  text-align: right !important;
+  vertical-align: middle !important;
+}
+
+.dx-datagrid-headers .dx-header-row > td {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+/* Remove extra padding from inside cells (optional) */
+.dx-datagrid .dx-row > td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* Button toolbar */
+.toolbar {
+  text-align: right;
+  margin: 20px 16px 10px;
+}
+
+/* Popup styles */
+.dx-popup-content {
+  direction: rtl;
+  padding: 24px;
+}
+
+.dx-texteditor {
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 5px;
+
+}
+
+.dx-texteditor-input {
+  border: none !important;
+}
+
+.dx-dropdowneditor-button,
+.dx-button {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin-top: 8px;
+}

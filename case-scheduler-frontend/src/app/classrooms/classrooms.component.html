@@ -1,0 +1,56 @@
+<div class="toolbar" style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-direction: row-reverse;">
+  <dx-select-box
+    [(value)]="selectedCourt"
+    (onValueChanged)="onCourtChange($event)"
+    [items]="courts"
+    placeholder="اختر المحكمة"
+    [searchEnabled]="true"
+    [rtlEnabled]="true"
+    style="width: 300px"
+    style="width: 300px"
+  ></dx-select-box>
+
+  <dx-date-box
+    [value]="selectedDate"
+    (onValueChanged)="onDateChange($event)"
+    placeholder="اختر التاريخ"
+    [rtlEnabled]="true"
+    style="width: 200px"
+    displayFormat="dd/MM/yyyy"
+  ></dx-date-box>
+</div>
+
+<dx-data-grid
+  [dataSource]="classrooms"
+  [showBorders]="true"
+  [rowAlternationEnabled]="true"
+  [columnAutoWidth]="true"
+  keyExpr="id"
+  [rtlEnabled]="true"
+  style="width: 100%; text-align: right"
+>
+  <dxi-column dataField="name" caption="القاعة"></dxi-column>
+  <dxi-column dataField="period" caption="الفترة"></dxi-column>
+  <dxi-column caption="الحالة">
+    <ng-template dxTemplate="cell" let-cellData>
+      <span *ngIf="cellData.data.isAvailable; else notAvailable">متاحة</span>
+      <ng-template #notAvailable>غير متاحة</ng-template>
+    </ng-template>
+  </dxi-column>
+
+  <dxi-column caption="القضايا">
+    <ng-template dxTemplate="cell" let-cellData>
+      <ng-container *ngIf="!cellData.data.isAvailable">
+        <ul *ngIf="cellData.data.cases?.length; else noCases">
+          <li *ngFor="let c of cellData.data.cases">
+            {{ c.title }} - {{ c.description }}
+          </li>
+        </ul>
+        <ng-template #noCases>لا توجد قضايا</ng-template>
+      </ng-container>
+      <ng-container *ngIf="cellData.data.isAvailable">
+        لا توجد قضايا
+      </ng-container>
+    </ng-template>
+  </dxi-column>
+</dx-data-grid>

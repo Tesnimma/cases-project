@@ -1,0 +1,105 @@
+<div class="toolbar" style="text-align: right; margin-bottom: 10px">
+  <dx-button
+    icon="plus"
+    text="إضافة قضية"
+    type="danger"
+    (onClick)="openAddPopup()"
+  ></dx-button>
+</div>
+
+<div class="center-grid-container">
+  <dx-data-grid
+    id="gridContainer"
+    #grid
+    [dataSource]="courtCases"
+    keyExpr="id"
+    [showColumnLines]="true"
+    [showRowLines]="true"
+    [showBorders]="true"
+    [rowAlternationEnabled]="true"
+    [rtlEnabled]="true"
+    style="text-align: right"
+  >
+    <!-- Show court name -->
+    <dxi-column
+      dataField="court.name"
+      caption="المحكمة"
+    ></dxi-column>
+
+    <!-- Show classroom (hall) name -->
+    <dxi-column
+      dataField="classroom.name"
+      caption="القاعة"
+      width="200"
+    ></dxi-column>
+
+    <dxi-column
+      dataField="description"
+      caption="وصف القضية"
+      width="500"
+    ></dxi-column>
+
+    <dxi-column
+      dataField="createdDate"
+      caption="التاريخ"
+      dataType="date"
+    ></dxi-column>
+  </dx-data-grid>
+</div>
+
+<dx-popup
+  [(visible)]="addPopupVisible"
+  [showTitle]="true"
+  title="إضافة قضية جديدة"
+  [width]="500"
+  [height]="600"
+  [dragEnabled]="true"
+>
+  <div *dxTemplate="let data of 'content'">
+    <dx-form [formData]="newCase" [colCount]="1">
+      <dxi-item
+        dataField="المحكمة"
+        label="المحكمة"
+        editorType="dxSelectBox"
+        [editorOptions]="{
+          valueExpr: 'id',
+          displayExpr: 'name',
+          dataSource: courtOptions
+        }"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="القاعة"
+        label="القاعة"
+        editorType="dxTextBox"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="الوصف"
+        label="الوصف"
+        editorType="dxTextArea"
+      ></dxi-item>
+
+      <dxi-item
+        dataField="التاريخ"
+        label="التاريخ"
+        editorType="dxDateBox"
+        [editorOptions]="{ type: 'date' }"
+      ></dxi-item>
+    </dx-form>
+
+    <div style="margin-top: 20px; text-align: right">
+      <dx-button
+        text="إلغاء"
+        type="danger"
+        (onClick)="closeAddPopup()"
+      ></dx-button>
+      <dx-button
+        text="حفظ"
+        type="success"
+        (onClick)="submitNewCase()"
+        style="margin-right: 10px"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>

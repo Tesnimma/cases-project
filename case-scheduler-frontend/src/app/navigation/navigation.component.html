@@ -1,0 +1,16 @@
+<mat-sidenav-container class="sidenav-container">
+  <mat-sidenav mode="side" opened position="end" class="sidenav">
+    <h3 class="menu-title">القائمة</h3>
+    <mat-nav-list>
+      <a mat-list-item routerLink="/" routerLinkActive="active">الصفحة الرئيسية</a>
+      <a mat-list-item routerLink="/cases" routerLinkActive="active">القضايا</a>
+      <a mat-list-item routerLink="/classrooms" routerLinkActive="active">القاعات</a>
+      <a mat-list-item routerLink="/hearings" routerLinkActive="active">الجلسات</a>
+      <a mat-list-item routerLink="/حجز-موعد" routerLinkActive="active">حجز موعد</a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <router-outlet></router-outlet>
+  </mat-sidenav-content>
+</mat-sidenav-container>

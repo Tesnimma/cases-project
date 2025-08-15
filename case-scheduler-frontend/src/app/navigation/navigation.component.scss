@@ -1,0 +1,58 @@
+.sidenav-container {
+  height: 100vh;
+  direction: rtl;
+  
+  // Remove padding from the main content area
+  padding: 20px;
+}
+
+.sidenav {
+  width: 220px;
+  background-color: #96141E;
+  color: white;
+  direction: rtl;
+  
+  // Remove default padding and force white text
+  .mat-drawer-inner-container {
+    padding: 0;
+    color: white;
+  }
+
+  // Ensure all text in sidenav is white
+  * {
+    color: white;
+  }
+
+  // Style list items specifically
+  mat-list-item {
+    color: white !important;
+    margin-bottom: 10px;
+    cursor: pointer;
+    padding-right: 16px; // RTL adjustment
+    
+    // Reverse icon and text positioning for RTL
+    .mat-list-item-content {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+      padding: 0 8px;
+      
+      mat-icon {
+        margin-left: 8px;
+        margin-right: 0 !important;
+      }
+    }
+    
+    // Hover effect
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.179);
+    }
+  }
+}
+
+.menu-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin: 15px 15px 15px 0; // RTL-adjusted margins
+  text-align: right;
+  color: white;
+} 
