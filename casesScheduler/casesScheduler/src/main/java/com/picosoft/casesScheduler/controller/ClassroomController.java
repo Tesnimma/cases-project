@@ -48,21 +48,21 @@ public class ClassroomController {
 
     @GetMapping("/by-court-and-date")
     public List<ClassroomAvailabilityDTO> getClassroomsByCourtAndDate(
-            @RequestParam String courtName,
+            @RequestParam Long courtName,
             @RequestParam String date
     ) {
-        System.out.println(">>> [DEBUG] courtName param: " + courtName);
+        System.out.println(">>> [DEBUG] courtId param: " + courtName);
         System.out.println(">>> [DEBUG] date param: " + date);
 
         LocalDate targetDate = LocalDate.parse(date);
-        List<Classroom> allByCourt = classroomRepository.findClassroomsWithAppointmentsByCourtAndDate(courtName, targetDate);
+        List<Classroom> allByCourt = classroomRepository.findByCourtIdWithAppointments(courtName);
 
         System.out.println(">>> [DEBUG] Total classrooms found from DB: " + allByCourt.size());
         allByCourt.forEach(c -> {
             System.out.println("    - Classroom: " + c.getName());
             if (c.getAppointments() != null) {
                 c.getAppointments().forEach(a -> {
-                    System.out.println("        Appointment date: " + a.getDate() + ", slot: " + a.getSlot());
+                    System.out.println("Appointment date: " + a.getDate() + ", slot: " + a.getSlot());
                 });
             }
         });
@@ -85,7 +85,7 @@ public class ClassroomController {
             ClassroomAvailabilityDTO morningAvailability = new ClassroomAvailabilityDTO(
                     classroom.getName(),
                     morningAppointments.isEmpty(),
-                    "الصباحية",
+                    "صباحًا",
                     morningAppointments.stream()
                             .filter(a -> a.getCourtCase() != null)
                             .map(a -> a.getCourtCase())
@@ -95,7 +95,7 @@ public class ClassroomController {
             ClassroomAvailabilityDTO afternoonAvailability = new ClassroomAvailabilityDTO(
                     classroom.getName(),
                     afternoonAppointments.isEmpty(),
-                    "المسائية",
+                    "مساءً",
                     afternoonAppointments.stream()
                             .filter(a -> a.getCourtCase() != null)
                             .map(a -> a.getCourtCase())
@@ -106,23 +106,15 @@ public class ClassroomController {
         }).collect(Collectors.toList());
     }
 
-
     @GetMapping("/available")
     public List<Classroom> getAvailableClassrooms(
-            @RequestParam String courtName,
+            @RequestParam Long courtId,
             @RequestParam String date,
             @RequestParam String slot
     ) {
         LocalDate targetDate = LocalDate.parse(date);
         Slot targetSlot = Slot.valueOf(slot.toUpperCase());
 
-        List<Classroom> allClassrooms = classroomRepository.findByCourtName(courtName);
-
-        return allClassrooms.stream()
-                .filter(classroom -> classroom.getAppointments() == null ||
-                        classroom.getAppointments().stream()
-                                .noneMatch(appointment -> appointment.getDate().isEqual(targetDate) && appointment.getSlot() == targetSlot))
-                .toList();
+        return classroomRepository.findAvailableClassrooms(courtId, targetDate, targetSlot);
     }
-
 }

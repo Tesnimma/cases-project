@@ -127,7 +127,6 @@ public class DataInitializer {
             }
         }
 
-        classroomRepository.saveAll(classrooms);
         appointmentRepository.saveAll(allAppointments);
         caseRepository.saveAll(cases);
 

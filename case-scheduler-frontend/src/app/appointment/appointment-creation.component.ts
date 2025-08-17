@@ -28,11 +28,12 @@ locale('ar');
 export class AppointmentCreationComponent implements OnInit {
   appointmentForm: FormGroup;
   courts: string[] = [];
+  courtsData: any[] = [];
   slots: string[] = ['صباحًا', 'مساءً'];
   availableClassrooms: ClassroomAvailabilityDTO[] = [];
   loadingClassrooms = false;
   errorMessage = '';
-successMessage: any;
+  successMessage = ''; // typed as string
 
   constructor(
     private fb: FormBuilder,
@@ -56,67 +57,77 @@ successMessage: any;
   loadCourts(): void {
     this.classroomService.getCourts().subscribe((data) => {
       this.courts = data.map(c => c.name);
+      this.courtsData = data;
     });
   }
 
   onFormChanges(): void {
-    this.appointmentForm.get('courtName')?.valueChanges.subscribe(() => {
-      this.fetchAvailableClassrooms();
-    });
-    this.appointmentForm.get('date')?.valueChanges.subscribe(() => {
-      this.fetchAvailableClassrooms();
-    });
-    this.appointmentForm.get('slot')?.valueChanges.subscribe(() => {
+    this.appointmentForm.valueChanges.subscribe(() => {
       this.fetchAvailableClassrooms();
     });
   }
 
-  fetchAvailableClassrooms(): void {
-    const courtName = this.appointmentForm.get('courtName')?.value;
-    const date = this.appointmentForm.get('date')?.value;
-    const slot = this.appointmentForm.get('slot')?.value;
-    if (courtName && date && slot) {
-      this.loadingClassrooms = true;
-      const dateStr = new Date(date).toISOString().split('T')[0];
-      this.appointmentService.getAvailableClassrooms(courtName, dateStr, slot).subscribe({
-        next: (data) => {
-          this.availableClassrooms = data;
-          this.loadingClassrooms = false;
-        },
-        error: () => {
-          this.availableClassrooms = [];
-          this.loadingClassrooms = false;
-        }
-      });
-    } else {
+fetchAvailableClassrooms(): void {
+  const { courtName, date, slot } = this.appointmentForm.value;
+  if (courtName && date && slot) {
+    // Find the selected court ID from the loaded courts
+    const selectedCourt = this.courtsData.find(c => c.name === courtName);
+    if (!selectedCourt) {
       this.availableClassrooms = [];
+      return;
     }
-  }
+    const courtId = selectedCourt.id;
 
-onSubmit(): void {
-  if (this.appointmentForm.invalid) {
-    return;
-  }
+    this.loadingClassrooms = true;
+    const d = new Date(date);
+    const dateStr = `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
 
-  this.errorMessage = '';
-  this.successMessage = ''; // Added variable to store success feedback
-
-  const appointment: Appointment = this.appointmentForm.value;
-
-  this.appointmentService.createAppointment(appointment).subscribe({
-    next: () => {
-      this.successMessage = 'تم إنشاء الموعد بنجاح.'; // Show success in UI
-      this.appointmentForm.reset();
-      this.availableClassrooms = [];
-    },
-    error: (err) => {
-      if (err.status === 409) {
-        this.errorMessage = 'القاعة المختارة محجوزة بالفعل في هذا التاريخ والفترة. يرجى اختيار أخرى.';
-      } else {
-        this.errorMessage = 'حدث خطأ أثناء إنشاء الموعد.';
+    this.appointmentService.getAvailableClassrooms(courtId, dateStr, slot).subscribe({
+      next: (data) => {
+        this.availableClassrooms = data;
+        this.loadingClassrooms = false;
+      },
+      error: () => {
+        this.availableClassrooms = [];
+        this.loadingClassrooms = false;
+        this.errorMessage = 'فشل في تحميل القاعات.';
       }
-    }
-  });
+    });
+  } else {
+    this.availableClassrooms = [];
+  }
 }
 
+
+  onSubmit(): void {
+    if (this.appointmentForm.invalid) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const appointment: Appointment = this.appointmentForm.value;
+
+    this.appointmentService.createAppointment(appointment).subscribe({
+      next: () => {
+        this.successMessage = 'تم إنشاء الموعد بنجاح.';
+        this.appointmentForm.reset({
+          courtCaseId: '',
+          courtName: '',
+          date: '',
+          slot: '',
+          classroomId: ''
+        });
+        this.availableClassrooms = [];
+      },
+      error: (err) => {
+        if (err.status === 409) {
+          this.errorMessage = 'القاعة المختارة محجوزة بالفعل في هذا التاريخ والفترة. يرجى اختيار أخرى.';
+        } else {
+          this.errorMessage = 'حدث خطأ أثناء إنشاء الموعد.';
+        }
+      }
+    });
+  }
 }

@@ -15,14 +15,25 @@ export interface Classroom {
   location: string;
 }
 
+export interface Appointment {
+  id: number;
+  court: Court | number;
+  courtCase: number;
+  classroom: Classroom | number;
+  date: string;
+  slot: string;
+}
+
 export interface CourtCase {
   id: number;
   title: string;
   description: string;
   createdDate: string;
-  court: Court;       
-  classroom: Classroom; 
+  court?: Court | number;
+  classroom?: Classroom | number;
+  appointments?: (Appointment | number)[];
 }
+
 
 
 
